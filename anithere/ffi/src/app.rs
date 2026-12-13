@@ -3,9 +3,9 @@
 use anicraft_engine::Session;
 use serde_json::{Value, json};
 
-use crate::Rendered;
+use craft_loki_ffi::{LokiApp, Rendered};
 
-pub(crate) struct Inner {
+pub struct Inner {
     s: Session,
 }
 
@@ -57,5 +57,27 @@ pub(crate) fn render(inner: &mut Inner, page: u32, scale: f32, max_pixels: u64) 
     if rgba.len() as u64 != u64::from(pix.width) * u64::from(pix.height) * 4 {
         return None;
     }
-    Some(Rendered { width: pix.width, height: pix.height, pages: 1, rgba })
+    Some(Rendered::new(pix.width, pix.height, 1, rgba))
+}
+
+impl LokiApp for Inner {
+    fn new_session() -> Self {
+        new()
+    }
+
+    fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        call(self, method, params)
+    }
+
+    fn surface(&mut self) -> Value {
+        surface(self)
+    }
+
+    fn ui_requests(&mut self) -> Value {
+        ui_requests(self)
+    }
+
+    fn render(&mut self, page: u32, scale: f32, max_pixels: u64) -> Option<Rendered> {
+        render(self, page, scale, max_pixels)
+    }
 }

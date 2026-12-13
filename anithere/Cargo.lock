@@ -419,6 +419,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-loki-ffi"
+version = "0.1.0"
+source = "git+https://github.com/AppThere/craft-libs?rev=d0d896094007b08959353253c9933b4bc886fbca#d0d896094007b08959353253c9933b4bc886fbca"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "craft-lottie"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=83cb1133dd2bdd0d655ba2300f88863f0f53db0b#83cb1133dd2bdd0d655ba2300f88863f0f53db0b"
@@ -992,6 +1000,7 @@ dependencies = [
  "anicraft-doc",
  "anicraft-engine",
  "anicraft-render",
+ "craft-loki-ffi",
  "serde_json",
 ]
 
