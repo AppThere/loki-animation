@@ -21,16 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import app.loki.kit.ArtCanvas
-import app.loki.kit.CanvasInput
-import app.loki.kit.CanvasPhase
-import app.loki.kit.CanvasView
-import app.loki.kit.LaneTimeline
-import app.loki.kit.LocalWorkspace
-import app.loki.kit.TimelineClip
-import app.loki.kit.TimelineLane
-import app.loki.kit.WorkspaceContext
-import app.loki.kit.renderScaleFor
+import com.appthere.loki.kit.ArtCanvas
+import com.appthere.loki.kit.CanvasInput
+import com.appthere.loki.kit.CanvasPhase
+import com.appthere.loki.kit.CanvasView
+import com.appthere.loki.kit.LaneTimeline
+import com.appthere.loki.kit.LocalWorkspace
+import com.appthere.loki.kit.TimelineClip
+import com.appthere.loki.kit.TimelineLane
+import com.appthere.loki.kit.WorkspaceContext
+import com.appthere.loki.kit.renderScaleFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -68,7 +68,7 @@ private val FRAME_STEPS = doubleArrayOf(1.0, 2.0, 5.0, 10.0, 12.0, 24.0, 48.0, 9
 fun Editor(native: SurfaceEngine, revision: Int, modifier: Modifier) {
     val ws = LocalWorkspace.current
     val d = docOf(ws?.state)
-    val client = remember(native) { app.loki.kit.EngineClient(native.transport) }
+    val client = remember(native) { com.appthere.loki.kit.EngineClient(native.transport) }
     val view = remember { CanvasView() }
     val tools = remember { StageTools() }
     var page by remember { mutableStateOf<Rect?>(null) }
@@ -115,8 +115,8 @@ fun Editor(native: SurfaceEngine, revision: Int, modifier: Modifier) {
             onDragClip = { lane, clip, kind, delta, _ ->
                 val start = clip.start.toLong()
                 when (kind) {
-                    app.loki.kit.ClipDrag.Move -> ws?.command("timeline.move_spans", buildJsonObject { put("layer", lane.id); put("from", start); put("by", delta.toLong()) })
-                    app.loki.kit.ClipDrag.ResizeEnd -> ws?.command("timeline.resize_span", buildJsonObject { put("layer", lane.id); put("frame", start); put("frames", (clip.end - clip.start + delta).toLong().coerceAtLeast(1L)) })
+                    com.appthere.loki.kit.ClipDrag.Move -> ws?.command("timeline.move_spans", buildJsonObject { put("layer", lane.id); put("from", start); put("by", delta.toLong()) })
+                    com.appthere.loki.kit.ClipDrag.ResizeEnd -> ws?.command("timeline.resize_span", buildJsonObject { put("layer", lane.id); put("frame", start); put("frames", (clip.end - clip.start + delta).toLong().coerceAtLeast(1L)) })
                 }
             }, ruler = { t, _ -> "${t.toLong() + 1}" },
             onSeek = { t -> ws?.run?.invoke("timeline.goto", buildJsonObject { put("frame", t.toLong().coerceAtLeast(0L)) }) {} },
