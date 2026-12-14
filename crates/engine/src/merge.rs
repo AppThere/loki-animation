@@ -259,7 +259,7 @@ fn remerge_doc(doc: &mut Document, parts: &[Part], cutter: Option<&Path>) -> Opt
             name: String::new(),
             transform: Affine::translate(c.x, c.y),
             color,
-            kind: ElementKind::Shape(Shape { path: Arc::new(piece.path.transformed(&Affine::translate(-c.x, -c.y))), fill: fill.map(|f| f.transformed(&Affine::translate(-c.x, -c.y))), stroke, fill_rule: Default::default(), merge: true, warp: None }),
+            kind: ElementKind::Shape(Shape { path: Arc::new(piece.path.transformed(&Affine::translate(-c.x, -c.y))), fill: fill.map(|f| f.transformed(&Affine::translate(-c.x, -c.y))), stroke, fill_rule: Default::default(), merge: true, warp: None, primitive: None }),
         }));
     }
     Some(Remerged { out, picked, inside, from })
@@ -605,7 +605,25 @@ fn select_connected(s: &mut Session, p: &Value) -> Result<Value> {
         s.layer = layer;
         s.selection.clear();
     }
-    let els = s.visible_elements();
+    let picked = s.connected_pieces(layer, hit);
+    if !add {
+        s.selection.clear();
+    }
+    s.selection.extend_on(s.layer, picked);
+    Ok(json!({"selected": s.selection.id_list()}))
+}
+
+impl Session {
+    /// What a double-click on element `hit` of `layer` selects (`element.select_connected`):
+    /// `hit` first, then, for a raw fill, the strokes along its edge or inside it, and for a
+    /// raw stroke, every stroke joined to it end to end. Anything else is `hit` alone.
+    pub fn connected_pieces(&self, layer: anicraft_doc::LayerId, hit: ElementId) -> Vec<ElementId> {
+        connected(self, layer, hit)
+    }
+}
+
+fn connected(s: &Session, layer: anicraft_doc::LayerId, hit: ElementId) -> Vec<ElementId> {
+    let els = s.elements_on(layer);
     let raw: Vec<(&Element, &Shape)> = els.iter().filter_map(|e| mergeable(e).map(|sh| (e.as_ref(), sh))).collect();
     let mut picked = vec![hit];
     if let Some((e, sh)) = raw.iter().find(|(e, _)| e.id == hit) {
@@ -634,9 +652,5 @@ fn select_connected(s: &mut Session, p: &Value) -> Result<Value> {
             }
         }
     }
-    if !add {
-        s.selection.clear();
-    }
-    s.selection.extend_on(s.layer, picked);
-    Ok(json!({"selected": s.selection.id_list()}))
+    picked
 }
